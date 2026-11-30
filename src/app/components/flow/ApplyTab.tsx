@@ -7,7 +7,7 @@ import { Input } from "../ui/input";
 import { Label } from "../ui/label";
 import { Badge } from "../ui/badge";
 import { getActiveProfileId } from "../../db";
-import { getApplyQueue, type FlowQueueItem, type FlowVerdict } from "../../services/flowBridge";
+import { getApplyQueue, type ApplyQueueFilters, type ApplyWorkMode, type FlowQueueItem, type FlowVerdict } from "../../services/flowBridge";
 import {
   currentItem,
   discardOp,
@@ -52,11 +52,17 @@ function notifyPanel() {
   }
 }
 
+const WORK_MODES: ApplyWorkMode[] = ["remote", "hybrid", "onsite", "unknown"];
+
 export function ApplyTab({ flowBaseUrl }: { flowBaseUrl: string }) {
   const { t } = useTranslation();
   const [minScore, setMinScore] = useState(70);
   const [maxScore, setMaxScore] = useState(100);
   const [limit, setLimit] = useState(10);
+  const [filters, setFilters] = useState<ApplyQueueFilters>({ places: "", workModes: [], titleInclude: "", titleExclude: "" });
+  const toggleMode = (m: ApplyWorkMode) => setFilters((f) => ({
+    ...f, workModes: f.workModes?.includes(m) ? f.workModes.filter((x) => x !== m) : [...(f.workModes ?? []), m],
+  }));
   const [profileId, setProfileId] = useState<string | null>(null);
   const [queue, setQueue] = useState<StoredQueue | undefined>();
   const [ops, setOps] = useState<OutboxOp[]>([]);
@@ -93,7 +99,7 @@ export function ApplyTab({ flowBaseUrl }: { flowBaseUrl: string }) {
     setBusy(true);
     setError(null);
     try {
-      const q = await getApplyQueue(flowBaseUrl, { minScore, maxScore, limit });
+      const q = await getApplyQueue(flowBaseUrl, { minScore, maxScore, limit, ...filters });
       setQueue(await saveQueue(profileId, flowBaseUrl, q));
       notifyPanel();
     } catch (err) {
@@ -174,6 +180,38 @@ export function ApplyTab({ flowBaseUrl }: { flowBaseUrl: string }) {
             {t("flow.applyStart")}
           </Button>
         </div>
+        <details className="text-sm">
+          <summary className="cursor-pointer text-xs text-muted-foreground">{t("flow.applyFilters")}</summary>
+          <div className="mt-2 space-y-3">
+            <div className="flex items-end gap-3 flex-wrap">
+              <div>
+                <Label className="text-xs text-muted-foreground">{t("flow.applyFilterPlaces")}</Label>
+                <Input value={filters.places} onChange={(e) => setFilters({ ...filters, places: e.target.value })}
+                  placeholder={t("flow.applyFilterPlacesHint")} className="w-56" />
+              </div>
+              <div>
+                <Label className="text-xs text-muted-foreground">{t("flow.applyFilterTitleInclude")}</Label>
+                <Input value={filters.titleInclude} onChange={(e) => setFilters({ ...filters, titleInclude: e.target.value })}
+                  placeholder={t("flow.applyFilterWordsHint")} className="w-56" />
+              </div>
+              <div>
+                <Label className="text-xs text-muted-foreground">{t("flow.applyFilterTitleExclude")}</Label>
+                <Input value={filters.titleExclude} onChange={(e) => setFilters({ ...filters, titleExclude: e.target.value })}
+                  placeholder={t("flow.applyFilterWordsHint")} className="w-56" />
+              </div>
+            </div>
+            <fieldset className="flex items-center gap-3 flex-wrap text-xs">
+              <legend className="text-xs text-muted-foreground mb-1">{t("flow.applyFilterWorkMode")}</legend>
+              {WORK_MODES.map((m) => (
+                <label key={m} className="flex items-center gap-1">
+                  <input type="checkbox" checked={filters.workModes?.includes(m) ?? false} onChange={() => toggleMode(m)} />
+                  {t(`flow.applyWorkMode_${m}`)}
+                </label>
+              ))}
+            </fieldset>
+            <p className="text-xs text-muted-foreground">{t("flow.applyFiltersNote")}</p>
+          </div>
+        </details>
         {error && <p className="text-xs text-destructive">{error}</p>}
       </div>
 

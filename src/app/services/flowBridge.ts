@@ -674,11 +674,26 @@ export interface FlowApplyQueue {
   excluded: FlowQueueItem[];
 }
 
+export type ApplyWorkMode = "remote" | "hybrid" | "onsite" | "unknown";
+
+/** Optional apply-queue filters. `places` matches jobs open to any of them (IT also matches EU-wide). */
+export interface ApplyQueueFilters {
+  places?: string;
+  workModes?: ApplyWorkMode[];
+  titleInclude?: string;
+  titleExclude?: string;
+}
+
 export function getApplyQueue(
   baseUrl: string,
-  p: { minScore: number; maxScore: number; limit: number }
+  p: { minScore: number; maxScore: number; limit: number } & ApplyQueueFilters
 ): Promise<FlowApplyQueue> {
   const qs = new URLSearchParams({ min_score: String(p.minScore), max_score: String(p.maxScore), limit: String(p.limit) });
+  // Optional filters, comma-separated; Flow treats an absent one as "no filter".
+  if (p.places?.trim()) qs.set("places", p.places.trim());
+  if (p.workModes?.length) qs.set("work_modes", p.workModes.join(","));
+  if (p.titleInclude?.trim()) qs.set("title_include", p.titleInclude.trim());
+  if (p.titleExclude?.trim()) qs.set("title_exclude", p.titleExclude.trim());
   return flowGet(baseUrl, `/api/apply/queue?${qs}`, "getApplyQueue");
 }
 
