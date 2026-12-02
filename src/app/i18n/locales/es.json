@@ -553,6 +553,7 @@
     "brokenJobUrl": "enlace roto — la fuente devolvió una URL relativa",
     "description": "Descripción",
     "noDescription": "No hay descripción disponible.",
+    "alsoPostedIn": "También publicado en",
     "alsoSeenOn": "También visto en",
     "unknownBoard": "Portal desconocido",
     "statFound": "Encontrados",

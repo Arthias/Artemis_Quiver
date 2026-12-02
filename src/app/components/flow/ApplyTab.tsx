@@ -250,6 +250,10 @@ export function ApplyTab({ flowBaseUrl }: { flowBaseUrl: string }) {
                   <Badge variant="outline" className="ml-auto">{Math.round(i.score)}</Badge>
                   <Badge variant={i.state === "done" ? "secondary" : "outline"}>{i.tag ? t(`flow.applyTag_${i.tag}`) : t(`flow.applyState_${i.state}`)}</Badge>
                 </div>
+                <p className="text-xs text-muted-foreground">
+                  {i.location}
+                  {!!i.other_locations?.length && ` · ${t("flow.alsoPostedIn")}: ${i.other_locations.map((o) => o.location).join(", ")}`}
+                </p>
                 <CompanyHistory company={i.company} history={i.company_history} />
                 <Verdicts verdicts={i.verdicts} />
                 {i.override && <p className="text-xs text-amber-600">{t("flow.applyOverridden")}: {i.override}</p>}

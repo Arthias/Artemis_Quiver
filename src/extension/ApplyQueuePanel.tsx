@@ -131,6 +131,17 @@ export function ApplyQueueSection({ tabId }: { tabId: number | null }) {
           <div style={{ fontSize: "12px", color: "#94a3b8" }}>
             {[item.company, item.location, item.work_mode].filter(Boolean).join(" · ")}
           </div>
+          {!!item.other_locations?.length && (
+            <div style={{ fontSize: "11px", color: "#94a3b8" }}>
+              {t("flow.alsoPostedIn")}:{" "}
+              {item.other_locations.map((o, i) => (
+                <span key={o.job_id}>
+                  {i > 0 && ", "}
+                  {o.job_url ? <a href={o.job_url} target="_blank" rel="noreferrer" style={{ color: "inherit" }}>{o.location}</a> : o.location}
+                </span>
+              ))}
+            </div>
+          )}
           {item.company_history?.map((h, i) => (
             <div key={i} style={{ fontSize: "11px", color: "#d97706" }}>
               {t("flow.appliedOn", { company: item.company, date: new Date(h.applied_at).toLocaleDateString() })}

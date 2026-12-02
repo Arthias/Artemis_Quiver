@@ -207,6 +207,22 @@ export function JobDetailDialog({ jobId, flowBaseUrl, onOpenChange, onChanged }:
               <div>
                 <span className="text-xs text-muted-foreground">{t("flow.location")}</span>
                 <p>{job.location || "—"} {job.is_remote ? `(${t("flow.remote")})` : ""}</p>
+                {!!job.other_locations?.length && (
+                  <div className="mt-1 text-xs text-muted-foreground">
+                    {t("flow.alsoPostedIn")}:{" "}
+                    {job.other_locations.map((o, i) => (
+                      <span key={o.job_id}>
+                        {i > 0 && ", "}
+                        {isAbsoluteUrl(o.job_url) ? (
+                          <a href={o.job_url} target="_blank" rel="noopener noreferrer" className="text-blue-600 dark:text-blue-400 hover:underline">
+                            {o.location || "—"}
+                          </a>
+                        ) : (o.location || "—")}
+                        {o.location === job.best_location && " ★"}
+                      </span>
+                    ))}
+                  </div>
+                )}
               </div>
               <div>
                 <span className="text-xs text-muted-foreground">{t("flow.source")}</span>

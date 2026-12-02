@@ -553,6 +553,7 @@
     "brokenJobUrl": "broken link — source returned a relative URL",
     "description": "Description",
     "noDescription": "No description available.",
+    "alsoPostedIn": "Also posted in",
     "alsoSeenOn": "Also seen on",
     "unknownBoard": "Unknown board",
     "statFound": "Found",

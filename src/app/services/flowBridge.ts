@@ -137,6 +137,20 @@ export interface FlowJobDetail extends FlowJobSummary {
   rejection_category: string;
   archived_at: string | null;
   alternate_sources: string | null;
+  /** The other copies of a job posted once per location. */
+  other_locations?: FlowGroupCopy[];
+  /** The location Flow's scorer judged the best fit, for a multi-location job. */
+  best_location?: string | null;
+}
+
+/** One copy of a job the employer posted once per location (Flow groups them). */
+export interface FlowGroupCopy {
+  job_id: string;
+  location: string;
+  job_url: string;
+  apply_url: string | null;
+  score: number;
+  status: string;
 }
 
 export interface FlowDashboardStats {
@@ -653,6 +667,8 @@ export interface FlowQueueItem {
   eligibility_reason: string | null;
   verdicts: FlowVerdict[];
   company_history: FlowCompanyApplication[];
+  /** The same job's copies in other locations; this item is the one to apply to. */
+  other_locations?: FlowGroupCopy[];
 }
 
 /** An earlier application to the same company. Shown, never a gate (P11). */
