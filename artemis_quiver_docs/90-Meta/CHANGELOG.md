@@ -1,12 +1,60 @@
 ---
 tags: [meta, changelog, history]
 status: completed
-last_updated: 2026-10-22
+last_updated: 2026-12-02
 ---
 
 # Changelog
 
 ## [Unreleased]
+
+**Multi-location jobs (2026-12-02, `bf9e690`)** — needs Flow `c731c68`.
+
+- Flow groups copies of one job that the employer posted once per location. The job dialog
+  shows "Also posted in" with a link to each copy, starred where Flow's scorer judged the
+  best fit. The Apply tab and the side panel list the other locations under the item to
+  apply to; the queue holds one copy per group.
+
+**Apply queue filters and Flow stats (2026-11-20 – 11-30, `dd09c67`, `c4c839a`)**
+
+- Apply tab: optional filters for the places you are open to, work mode, and title words
+  to include or exclude.
+- Flow stats: new rows per source this week, in amber when a source has gone quiet.
+
+**Cover letters (2026-11-16, `6c62912`, `b82d564`)**
+
+- Short prose with a letterhead header, without email furniture. Deep analysis drafts its
+  letter with the cover-letter generator, not the scoring prompt.
+
+**Fit verdicts and Flow sources (2026-11-12, `8073902`, `d45aba3`)** — needs Flow `ed05aba`,
+`1f5be42`.
+
+- Fit verdict (yes / maybe / no) in the side panel and the job dialog, stored by Flow.
+  Marking a job closed sends its reason.
+- Settings → Flow: sources as switches. Removed from the strategy form: free-text sources,
+  results wanted, salary floor and target companies.
+
+**Models per task (2026-11-11, `beacd21`, `ec6a7e3`, `a2a81cf`; v3.11.0)**
+
+- Every LLM call goes through `runLlm(task, ...)`, and JSON replies through `runLlmJson`
+  (provider JSON mode, with a repair retry). Settings → **Choose a model per task**: save
+  extra models and point each task, including Flow job scoring, at one.
+
+**Builders and PDF export (2026-11-10, `88d8fb0` – `a855654`)**
+
+- PDF export: no blank or repeated pages, no stranded section titles; returns to the editor
+  after printing. Filenames: `CV_First-Last_Role-Title`, `CL_…`.
+- CV: Languages section, sections can be added and removed, empty sections are left out.
+  Document language is chosen apart from the app's.
+
+**Profile import, privacy, side panel (2026-11-04 – 11-09, `1c749d9` – `591ce2b`; v3.10.0)**
+
+- Import a CV from PDF or DOCX into the master profile; **Structure with AI** keeps contact,
+  eligibility and preferences and warns on dropped details. Job titles are generated per
+  language after the preferences card.
+- Name and home location are hidden from cloud models.
+- Side panel opens from the popup, generates without an analysis, and keeps analyses per page.
+- Flow: a clear button beside export and import; when Flow refuses to start, the reason is shown.
 
 **Autopilot steps and new caps (2026-10-30, branch `feat/assisted-apply`)**
 

@@ -43,8 +43,26 @@ returns:
 - a cover letter draft, with a path into the CL Builder
 
 The **extension** adds a side panel that scores the posting on the page you are looking at
-and imports it into the app in one click. LinkedIn gets dedicated extraction; other job
-sites use generic page extraction.
+and imports it into the app in one click. It can also generate a CV or letter without a
+full analysis, and keeps each page's analysis. LinkedIn gets dedicated extraction; other
+job sites use generic page extraction.
+
+The profile can be started from an existing CV (PDF or DOCX import, then **Structure with
+AI**). It also holds the preferences card: where you can work, how you work, languages and
+target titles.
+
+**Optional: Artemis Flow.** Quiver can drive Flow, a separate, self-hosted job-search
+service (not public yet). Settings → Flow connects to it and syncs the profile,
+preferences and model in one bundle. The **Flow** page has these tabs:
+- **Digest**: the best new jobs.
+- **Board**: jobs by status.
+- **Strategy**: the search strategy, tuned by chat.
+- **Search**, **Archive**.
+- **Stats**: totals, including new rows per source this week.
+- **Apply**: an apply queue, with filters for place, work mode and title words.
+
+The side panel works through the same apply queue. Jobs carry your fit verdict (yes/maybe/no).
+A job the employer posted once per location appears once, with its other locations listed.
 
 ## Privacy in one paragraph
 
