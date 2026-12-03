@@ -270,7 +270,9 @@ export function getFlowDigest(baseUrl: string, limit = 10): Promise<FlowJobListR
     baseUrl,
     // exclude_label=reviewed keeps jobs you've already looked at from permanently
     // occupying a digest slot until their status is formally changed.
-    `/api/jobs?status=new&sort_by=score&sort_dir=desc&show_archived=false&exclude_label=reviewed&limit=${limit}`,
+    // collapse_groups: one row per multi-location job, none you've applied to
+    // (Flow before b1402e6 ignores it, so either can deploy first).
+    `/api/jobs?status=new&sort_by=score&sort_dir=desc&show_archived=false&exclude_label=reviewed&collapse_groups=true&limit=${limit}`,
     "getFlowDigest"
   );
 }
