@@ -133,9 +133,37 @@ Also worth knowing:
 - `FlowAutoSync` runs on every Quiver page, extension pages included, whenever the profile has a
   Flow URL; a Flow that is down just leaves an error in Settings → Flow.
 - Regenerate/replace confirmations use `window.confirm`, as the CV builder already does.
-- The first-sync import fills preferences only if the profile has none; it never overwrites.
+- The first-sync import fills preferences only if the profile has none; it never overwrites. The
+  "Use Flow's" button after an edit on Flow's side (below) is the one import that does.
 - Pre-screened jobs stay `new` (visible, never archived by the pre-score) and are left out of the
   scoring backlog count, so they don't hold the soft cap.
+
+## 6b. Edits from Flow's MCP (2026-12-09)
+
+These steps need Flow `c855325` or later, with `FLOW_MCP_TOKEN` set. servito has it, and Claude
+Code has it registered as `flow`.
+
+1. **Rescore.** In a Claude Code session, ask it to read a job (`get_job`) and override its score
+   (`override_score`).
+   - Expect the Flow tab's job card and the Apply tab to show "Rescored by <model> · local score N".
+   - Hovering shows the local rationale.
+   - The new score sticks after the next rank pass.
+2. **Edit a setting.** Ask Claude to change a backlog cap or a preference (`update_settings`).
+   Then open Settings → Flow and press **Sync now**.
+   - Expect a warning panel: "changed on Flow's side by …".
+   - Expect a table listing only the edited settings, with Quiver's value and Flow's.
+   - Flow page controls (start search and so on) fail with a pointer to Settings → Flow.
+3. **Use Flow's.**
+   - The values appear in Settings → Flow's own fields.
+   - After the debounced sync, the panel is gone and `GET /api/sync` shows `edited: null`.
+   - The Flow model choice is unchanged.
+4. **Keep this profile's.** Repeat step 2, then press **Keep this profile's**.
+   - Flow's value goes back to Quiver's.
+   - `edited` is null.
+5. **Refusals.**
+   - Asking Claude to change the LLM URL, the model or the profile text fails with a message.
+     Only `soft_model` and `hard_model` can change.
+   - `curl -X POST http://servito.local:8000/mcp/` with no token returns 401.
 
 ## 7. Running this with Claude
 

@@ -1,7 +1,7 @@
 ---
 tags: [roadmap, spec, profile, flow, extension, cross-app]
 status: built, not browser-tested
-last_updated: 2026-10-26
+last_updated: 2026-12-09
 ---
 
 # Profile management: master, preferences, fingerprint
@@ -201,6 +201,8 @@ interface FlowBundle {
 ### Flow endpoints
 
 - `GET /api/sync` → `{hash, profile_name, synced_at}` (never returns the API key or the content).
+  Since 2026-12-09 it also returns `settings` (the editable part as Flow holds it) and `edited`
+  (see "Edits on Flow's side" below).
 - `PUT /api/sync` → validates the whole bundle, then replaces Flow's stored settings in one
   transaction: `profile.md`, preferences, LLM settings, backlog, apply, prescore, hash. Anything previously set by another route is discarded (P5).
 - **Removed** once Quiver syncs: `PUT /api/profile`, `PUT /api/settings/preferences|backlog|llm`.
@@ -212,7 +214,8 @@ interface FlowBundle {
 `ensureFlowSynced(baseUrl)` in `services/flowBridge.ts`:
 
 1. Builds the bundle from the active profile record and its `flow` settings.
-2. `GET /api/sync`; if the hash matches, done.
+2. `GET /api/sync`. If Flow reports `edited` and Quiver's values for those fields differ, stop
+   with `flow-edited` (below). Otherwise, if the hash matches and nothing is edited, done.
 3. If Flow holds a different `profile_name`, confirm before replacing it (P9).
 4. `PUT /api/sync`. Caches the hash in memory, so repeated calls cost nothing until something changes.
 
@@ -230,6 +233,22 @@ Not covered: the extension's background worker (capture, outbox). It does not ch
 When Quiver has no `preferences` or `flow` settings yet but Flow does, Quiver offers once:
 *"Use the settings Flow has now?"*, reading them through the existing GETs. Without this, the first
 sync would reset a running deployment to defaults. After that, Quiver is the only source.
+
+### Edits on Flow's side (2026-12-09)
+
+Flow's MCP lets another LLM change settings through `PATCH /api/sync/settings`. The editable parts
+are preferences, backlog, apply, prescore, sources and `llm.soft_model`/`hard_model`; the LLM
+endpoint stays Quiver's. Flow applies the change and records `edited = {at, by, fields}`, which
+amends P5: Quiver still owns the settings, but the user can take Flow's values.
+
+- `ensureFlowSynced` compares only the edited fields (`diffSettings`; null, `""` and `[]` count as
+  equal). While they differ it throws `FlowSyncError("flow-edited")` carrying the diff, and
+  control calls fail with a pointer to Settings → Flow.
+- Settings → Flow shows the edit's author and time, and a table of each setting with Quiver's
+  value and Flow's. **Use Flow's** runs `importFromFlow({ overwrite: true })`, which also replaces
+  existing preferences and keeps the chosen Flow model. The values then match, and the next sync
+  PUTs the bundle, which clears `edited`. **Keep this profile's** is `replace`, a PUT straight away.
+- The choice covers the whole side. Picking per field can come later if it's needed.
 
 ## 7. Removals in Quiver
 
