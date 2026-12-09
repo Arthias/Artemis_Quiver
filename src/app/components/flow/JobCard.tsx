@@ -3,6 +3,7 @@ import { CheckCircle2 } from "lucide-react";
 import type { FlowJobSummary } from "../../services/flowBridge";
 import { CompanyHistory } from "./CompanyHistory";
 import { RepostNote } from "./RepostNote";
+import { ScoreOverrideNote } from "./ScoreOverrideNote";
 
 export function scoreClass(score: number): string {
   if (score >= 80) return "text-green-600 dark:text-green-400";
@@ -73,6 +74,7 @@ export function JobCard({ job, onClick, compact = false, showSummary = false, is
         </div>
         <p className="text-xs text-muted-foreground truncate">{job.company}</p>
         <RepostNote repost={job.repost} />
+        <ScoreOverrideNote override={job.score_override} />
         <CompanyHistory company={job.company} history={job.company_history} compact />
         <div className="flex items-center justify-between gap-2">
           <p className="text-xs text-muted-foreground truncate min-w-0">
@@ -109,6 +111,7 @@ export function JobCard({ job, onClick, compact = false, showSummary = false, is
               {showCaptured && job.ingested_at ? ` · ${new Date(job.ingested_at).toLocaleDateString()}` : ""}
             </p>
             <RepostNote repost={job.repost} />
+            <ScoreOverrideNote override={job.score_override} />
             <CompanyHistory company={job.company} history={job.company_history} compact />
           </div>
         </div>

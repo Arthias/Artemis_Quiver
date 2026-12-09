@@ -123,6 +123,15 @@ export interface FlowJobSummary {
   align_score?: number | null;
   /** Set when Flow linked this job to an earlier copy with the same text. */
   repost?: FlowRepost | null;
+  /** Set when a stronger model (over Flow's MCP) replaced the local scorer's verdict. */
+  score_override?: FlowScoreOverride | null;
+}
+
+/** Flow's score_override: who rescored the job, and the local verdict it replaced. */
+export interface FlowScoreOverride {
+  by: string;
+  at: string;
+  previous: { score: number | null; rationale: string | null; summary: string | null };
 }
 
 /** Flow's repost_info: the earlier copies of a job with identical text. */
@@ -686,6 +695,7 @@ export interface FlowQueueItem {
   /** The same job's copies in other locations; this item is the one to apply to. */
   other_locations?: FlowGroupCopy[];
   repost?: FlowRepost | null;
+  score_override?: FlowScoreOverride | null;
 }
 
 /** An earlier application to the same company. Shown, never a gate (P11). */
@@ -744,17 +754,56 @@ export interface FlowSyncState {
   apply?: { daily_cap: number | null; review_by: string | null };
   prescore?: { enabled: boolean; threshold: number };
   sources?: string[] | null;
+  /** Settings changed on Flow's side (its MCP) since the last sync. */
+  edited?: FlowSettingsEdit | null;
+  /** The editable settings as Flow holds them now (bundle shape, no secrets). */
+  settings?: Record<string, unknown>;
 }
 
-export type FlowSyncProblem = "first-sync" | "other-profile";
+export interface FlowSettingsEdit {
+  at: string;
+  by: string;
+  /** Dotted bundle paths, e.g. "backlog.soft_cap". */
+  fields: string[];
+}
+
+export interface FlowSettingsDiff {
+  path: string;
+  quiver: unknown;
+  flow: unknown;
+}
+
+export type FlowSyncProblem = "first-sync" | "other-profile" | "flow-edited";
 
 /** Sync needs the user: Flow has never been synced and has settings of its
- * own (import or replace?), or it holds another workspace profile (replace?). */
+ * own (import or replace?), it holds another workspace profile (replace?), or
+ * its settings were changed on its side and differ from Quiver's (which to keep?). */
 export class FlowSyncError extends Error {
-  constructor(public problem: FlowSyncProblem, message: string, public remoteProfile: string | null = null) {
+  constructor(
+    public problem: FlowSyncProblem,
+    message: string,
+    public remoteProfile: string | null = null,
+    public edit: { edited: FlowSettingsEdit; diff: FlowSettingsDiff[] } | null = null
+  ) {
     super(message);
     this.name = "FlowSyncError";
   }
+}
+
+const at = (obj: unknown, path: string): unknown =>
+  path.split(".").reduce<unknown>((o, k) => (o && typeof o === "object" ? (o as Record<string, unknown>)[k] : undefined), obj);
+
+/** null, undefined, "" and [] all mean "unset" on both sides. */
+const norm = (v: unknown): string => {
+  const empty = v === null || v === undefined || v === "" || (Array.isArray(v) && v.length === 0);
+  return empty ? "null" : canonicalJson(v);
+};
+
+/** The fields Flow says it edited whose values Quiver's bundle does not share. */
+export function diffSettings(bundle: Record<string, unknown>, flow: Record<string, unknown>, fields: string[]): FlowSettingsDiff[] {
+  return fields
+    .map((path) => ({ path, quiver: at(bundle, path), flow: at(flow, path) }))
+    .filter((d) => norm(d.quiver) !== norm(d.flow));
 }
 
 export interface FlowSyncSource {
@@ -851,7 +900,14 @@ export async function ensureFlowSynced(
   if (!opts.force && syncedHash.get(baseUrl) === hash) return null;
 
   const remote = await getFlowSyncState(baseUrl);
-  if (remote.hash === hash) {
+  // Settings edited on Flow's side: the user picks a side, unless Quiver already
+  // holds the same values (e.g. just imported them), when the PUT below clears it.
+  const diff = remote.edited ? diffSettings(bundle, remote.settings ?? {}, remote.edited.fields) : [];
+  if (!opts.replace && remote.edited && diff.length) {
+    throw new FlowSyncError("flow-edited", `Flow's settings were changed by ${remote.edited.by}. Open Settings → Flow to keep Flow's or Quiver's.`,
+      null, { edited: remote.edited, diff });
+  }
+  if (remote.hash === hash && !remote.edited) {
     syncedHash.set(baseUrl, hash);
     return remote;
   }

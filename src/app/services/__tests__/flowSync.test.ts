@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { buildFlowBundle, ensureFlowSynced, FlowSyncError, type FlowSyncSource } from "../flowBridge";
+import { buildFlowBundle, diffSettings, ensureFlowSynced, FlowSyncError, type FlowSyncSource } from "../flowBridge";
 import { DEFAULT_PRIMARY_ENDPOINT, DEFAULT_SECONDARY_ENDPOINT } from "../../types/llm";
 import { defaultFlowRunConfig } from "../../types/preferences";
 import type { ProfileSettings } from "../../types/workspace";
@@ -16,7 +16,7 @@ const source = (over: Partial<FlowSyncSource> = {}): FlowSyncSource => ({
   name: "Work", profileMarkdown: "# Me", settings: settings(), ...over,
 });
 
-function mockFlow(remote: { hash: string | null; profile_name: string | null }) {
+function mockFlow(remote: { hash: string | null; profile_name: string | null; [k: string]: unknown }) {
   const calls: { method: string; url: string; body?: unknown }[] = [];
   vi.stubGlobal("fetch", vi.fn(async (url: string, init?: RequestInit) => {
     const method = init?.method ?? "GET";
@@ -61,6 +61,36 @@ describe("ensureFlowSynced", () => {
     expect(calls.some((c) => c.method === "PUT")).toBe(false);
     await ensureFlowSynced("http://flow-d", { source: source(), replace: true });
     expect(calls.some((c) => c.method === "PUT")).toBe(true);
+  });
+});
+
+describe("settings edited on Flow's side", () => {
+  const edited = { at: "2026-12-09T10:00:00Z", by: "claude", fields: ["backlog.soft_cap"] };
+
+  it("asks which side to keep while the values differ, even when the hash matches", async () => {
+    const { bundle, hash } = await buildFlowBundle(source());
+    const flowSettings = { backlog: { ...(bundle.backlog as object), soft_cap: 999 } };
+    const calls = mockFlow({ hash, profile_name: "Work", edited, settings: flowSettings });
+    const err = await ensureFlowSynced("http://flow-e", { source: source() }).catch((e) => e);
+    expect(err).toMatchObject({ problem: "flow-edited" });
+    expect(err.edit.diff).toEqual([{ path: "backlog.soft_cap", quiver: (bundle.backlog as { soft_cap: number }).soft_cap, flow: 999 }]);
+    expect(calls.some((c) => c.method === "PUT")).toBe(false);
+    await ensureFlowSynced("http://flow-e", { source: source(), replace: true });
+    expect(calls.some((c) => c.method === "PUT")).toBe(true);
+  });
+
+  it("syncs, clearing Flow's flag, once Quiver holds the same values", async () => {
+    const { bundle, hash } = await buildFlowBundle(source());
+    const calls = mockFlow({ hash, profile_name: "Work", edited, settings: bundle });
+    await ensureFlowSynced("http://flow-f", { source: source() });
+    expect(calls.some((c) => c.method === "PUT")).toBe(true);
+  });
+
+  it("diffs only the edited fields, treating every kind of unset as equal", () => {
+    const quiver = { preferences: { remote_from: [], home_country: null }, llm: { soft_model: "a" } };
+    const flow = { preferences: { remote_from: null, home_country: "ES" }, llm: { soft_model: "b", model: "x" } };
+    expect(diffSettings(quiver, flow, ["preferences.remote_from", "preferences.home_country"]))
+      .toEqual([{ path: "preferences.home_country", quiver: null, flow: "ES" }]);
   });
 });
 

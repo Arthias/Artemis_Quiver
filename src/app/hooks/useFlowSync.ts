@@ -64,9 +64,11 @@ export function useFlowSync({ auto = false }: { auto?: boolean } = {}) {
     return () => clearTimeout(id);
   }, [auto, baseUrl, run]);
 
-  /** First sync of an existing install: take Flow's current settings into
-   * this profile, so the sync that follows doesn't reset Flow to defaults. */
-  const importFromFlow = useCallback(async () => {
+  /** Take Flow's current settings into this profile: on a first sync, so the
+   * sync that follows doesn't reset Flow to defaults; after an edit on Flow's
+   * side (`overwrite`, which also replaces this profile's preferences). Once
+   * the values match, the next sync clears Flow's edit flag. */
+  const importFromFlow = useCallback(async ({ overwrite = false }: { overwrite?: boolean } = {}) => {
     if (!baseUrl) return;
     setSyncing(true);
     setError(null);
@@ -76,7 +78,7 @@ export function useFlowSync({ auto = false }: { auto?: boolean } = {}) {
       ]);
       const defaults = defaultFlowRunConfig();
       const flow: FlowRunConfig = {
-        ...defaults,
+        ...(profileData.settings.flow ?? defaults),
         softModel: llm?.soft_model ?? "",
         hardModel: llm?.hard_model ?? "",
         backlog: { ...defaults.backlog, ...backlog, skip_aggregator_boards: !!backlog.skip_aggregator_boards },
@@ -87,7 +89,7 @@ export function useFlowSync({ auto = false }: { auto?: boolean } = {}) {
       const parsed = ProfilePreferencesSchema.safeParse(prefs);
       updateProfileData({
         settings: { ...profileData.settings, flow },
-        ...(profileData.preferences || !parsed.success
+        ...((profileData.preferences && !overwrite) || !parsed.success
           ? {}
           : { preferences: makeLayer(parsed.data, "manual", await masterHash(profileData.profileMarkdown)) }),
       });

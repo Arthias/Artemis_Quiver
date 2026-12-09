@@ -23,6 +23,7 @@ import {
 } from "../../services/applyQueue";
 import { CompanyHistory } from "./CompanyHistory";
 import { RepostNote } from "./RepostNote";
+import { ScoreOverrideNote } from "./ScoreOverrideNote";
 
 export const QUEUE_UPDATED = "ARTEMIS_APPLY_QUEUE_UPDATED";
 
@@ -256,6 +257,7 @@ export function ApplyTab({ flowBaseUrl }: { flowBaseUrl: string }) {
                   {!!i.other_locations?.length && ` · ${t("flow.alsoPostedIn")}: ${i.other_locations.map((o) => o.location).join(", ")}`}
                 </p>
                 <RepostNote repost={i.repost} />
+                <ScoreOverrideNote override={i.score_override} />
                 <CompanyHistory company={i.company} history={i.company_history} />
                 <Verdicts verdicts={i.verdicts} />
                 {i.override && <p className="text-xs text-amber-600">{t("flow.applyOverridden")}: {i.override}</p>}

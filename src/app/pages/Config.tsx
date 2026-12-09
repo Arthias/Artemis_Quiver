@@ -771,6 +771,9 @@ function FlowDataSection({ flowBaseUrl }: { flowBaseUrl: string }) {
   );
 }
 
+const showSetting = (v: unknown): string =>
+  v === null || v === undefined || v === "" || (Array.isArray(v) && v.length === 0) ? "—" : typeof v === "string" ? v : JSON.stringify(v);
+
 /** Where Flow stands against this profile, and what to do when sync needs the user. */
 function FlowSyncStatus({ sync }: { sync: ReturnType<typeof useFlowSync> }) {
   const { t } = useTranslation();
@@ -797,6 +800,33 @@ function FlowSyncStatus({ sync }: { sync: ReturnType<typeof useFlowSync> }) {
           <div className="flex gap-2">
             <Button size="sm" onClick={() => void sync.importFromFlow()} disabled={syncing}>{t("config.flowImport")}</Button>
             <Button size="sm" variant="outline" onClick={sync.keepQuiverSettings} disabled={syncing}>{t("config.flowUseQuiver")}</Button>
+          </div>
+        </div>
+      )}
+      {problem?.problem === "flow-edited" && problem.edit && (
+        <div className="rounded-md border border-amber-300 p-3 text-sm space-y-2">
+          <p>{t("config.flowEdited", { by: problem.edit.edited.by, time: new Date(problem.edit.edited.at).toLocaleString() })}</p>
+          <table className="w-full text-xs">
+            <thead>
+              <tr className="text-left text-muted-foreground">
+                <th className="font-normal pr-2">{t("config.flowEditedSetting")}</th>
+                <th className="font-normal pr-2">Quiver</th>
+                <th className="font-normal">Flow</th>
+              </tr>
+            </thead>
+            <tbody>
+              {problem.edit.diff.map((d) => (
+                <tr key={d.path} className="align-top border-t">
+                  <td className="pr-2 font-mono">{d.path}</td>
+                  <td className="pr-2 break-all">{showSetting(d.quiver)}</td>
+                  <td className="break-all">{showSetting(d.flow)}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+          <div className="flex gap-2">
+            <Button size="sm" onClick={() => void sync.importFromFlow({ overwrite: true })} disabled={syncing}>{t("config.flowUseFlows")}</Button>
+            <Button size="sm" variant="outline" onClick={() => void sync.replace()} disabled={syncing}>{t("config.flowKeepQuivers")}</Button>
           </div>
         </div>
       )}
