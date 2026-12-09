@@ -8,6 +8,18 @@ last_updated: 2026-12-09
 
 ## [Unreleased]
 
+**Flow-side edits (2026-12-09, `055765a`)**: needs Flow `bf364d0`. Flow now has an MCP server, so
+another LLM can change Flow's settings and rescore jobs.
+
+- **Settings → Flow** shows when Flow's settings were changed on Flow's side. A table lists each
+  edited setting with Quiver's value and Flow's. **Use Flow's** imports them into this profile:
+  preferences are overwritten, and the chosen Flow model is kept. **Keep this profile's** sends
+  Quiver's settings back. Until one is picked, syncing stops with `flow-edited`. Once the values
+  match, the next sync clears Flow's flag. With an older Flow, nothing changes.
+- **Job cards and the Apply tab** show "Rescored by <model> · local score N" when a job's score was
+  overridden. Hovering shows the local rationale.
+- Tests: 244 passed (`flowSync.test.ts`: conflict, resolved by matching values, diff).
+
 **Repost marker (2026-12-09, `62a6a38`)**: needs Flow `e15cea0`.
 
 - Job cards and the Apply tab show when Flow linked a job to an earlier copy with the same text:
