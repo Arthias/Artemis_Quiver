@@ -1,12 +1,21 @@
 ---
 tags: [meta, changelog, history]
 status: completed
-last_updated: 2026-12-02
+last_updated: 2026-12-09
 ---
 
 # Changelog
 
 ## [Unreleased]
+
+**Repost marker (2026-12-09, `62a6a38`)**: needs Flow `e15cea0`.
+
+- Job cards and the Apply tab show when Flow linked a job to an earlier copy with the same text:
+  "Found again · first seen …", "Reposted · you dismissed it on …", or "Reposted · you applied on
+  …", plus how many earlier copies there were. Older Flow versions omit the field, and nothing
+  shows.
+- Flow also gained Workable as a job source and a years-of-experience check, which uses the
+  existing **Years** preference. Quiver needed no change for either.
 
 **Multi-location jobs (2026-12-02, `bf9e690`)** — needs Flow `c731c68`.
 
