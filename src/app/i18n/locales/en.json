@@ -621,7 +621,12 @@
     "outcome_no_response": "no response",
     "queuePrescreened": "Pre-screened",
     "alignScore": "card {{n}}",
-    "alignScoreHint": "Card pre-score: below the threshold, so not deep-scored."
+    "alignScoreHint": "Card pre-score: below the threshold, so not deep-scored.",
+    "repost_seen": "Found again · first seen {{date}}",
+    "repost_dismissed": "Reposted · you dismissed it on {{date}}",
+    "repost_applied": "Reposted · you applied on {{date}}",
+    "repostCopies_one": "{{count}} earlier copy",
+    "repostCopies_other": "{{count}} earlier copies"
   },
   "cv": {
     "title": "CV Builder (Themed PDF)",

@@ -2,6 +2,7 @@ import { useTranslation } from "react-i18next";
 import { CheckCircle2 } from "lucide-react";
 import type { FlowJobSummary } from "../../services/flowBridge";
 import { CompanyHistory } from "./CompanyHistory";
+import { RepostNote } from "./RepostNote";
 
 export function scoreClass(score: number): string {
   if (score >= 80) return "text-green-600 dark:text-green-400";
@@ -71,6 +72,7 @@ export function JobCard({ job, onClick, compact = false, showSummary = false, is
           <p className="text-sm font-medium truncate flex-1 min-w-0">{job.title}</p>
         </div>
         <p className="text-xs text-muted-foreground truncate">{job.company}</p>
+        <RepostNote repost={job.repost} />
         <CompanyHistory company={job.company} history={job.company_history} compact />
         <div className="flex items-center justify-between gap-2">
           <p className="text-xs text-muted-foreground truncate min-w-0">
@@ -106,6 +108,7 @@ export function JobCard({ job, onClick, compact = false, showSummary = false, is
               {job.is_remote ? ` · ${t("flow.remote")}` : ""}
               {showCaptured && job.ingested_at ? ` · ${new Date(job.ingested_at).toLocaleDateString()}` : ""}
             </p>
+            <RepostNote repost={job.repost} />
             <CompanyHistory company={job.company} history={job.company_history} compact />
           </div>
         </div>

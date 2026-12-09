@@ -121,6 +121,20 @@ export interface FlowJobSummary {
   company_history?: FlowCompanyApplication[];
   /** Card pre-score, 0-100; null until pre-scored. */
   align_score?: number | null;
+  /** Set when Flow linked this job to an earlier copy with the same text. */
+  repost?: FlowRepost | null;
+}
+
+/** Flow's repost_info: the earlier copies of a job with identical text. */
+export interface FlowRepost {
+  of: string;
+  first_seen: string;
+  last_seen: string;
+  gap_days: number;
+  /** What happened to the earlier copy: just seen, dismissed by you, or applied to. */
+  prior: "seen" | "dismissed" | "applied";
+  prior_at: string;
+  copies: number;
 }
 
 export interface FlowJobDetail extends FlowJobSummary {
@@ -671,6 +685,7 @@ export interface FlowQueueItem {
   company_history: FlowCompanyApplication[];
   /** The same job's copies in other locations; this item is the one to apply to. */
   other_locations?: FlowGroupCopy[];
+  repost?: FlowRepost | null;
 }
 
 /** An earlier application to the same company. Shown, never a gate (P11). */

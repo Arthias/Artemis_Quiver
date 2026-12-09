@@ -22,6 +22,7 @@ import {
   type StoredQueue,
 } from "../../services/applyQueue";
 import { CompanyHistory } from "./CompanyHistory";
+import { RepostNote } from "./RepostNote";
 
 export const QUEUE_UPDATED = "ARTEMIS_APPLY_QUEUE_UPDATED";
 
@@ -254,6 +255,7 @@ export function ApplyTab({ flowBaseUrl }: { flowBaseUrl: string }) {
                   {i.location}
                   {!!i.other_locations?.length && ` · ${t("flow.alsoPostedIn")}: ${i.other_locations.map((o) => o.location).join(", ")}`}
                 </p>
+                <RepostNote repost={i.repost} />
                 <CompanyHistory company={i.company} history={i.company_history} />
                 <Verdicts verdicts={i.verdicts} />
                 {i.override && <p className="text-xs text-amber-600">{t("flow.applyOverridden")}: {i.override}</p>}
