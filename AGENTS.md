@@ -1,12 +1,17 @@
 # Agent Context — Artemis Quiver
 
-<!-- COMMIT-RULE: revised 2026-10-17. Canonical text: F:\Dev\.commit-queue\_rule.md -->
+<!-- COMMIT-RULE: revised 2026-12-15. Canonical text: F:\Dev\.commit-queue\_rule.md -->
 
-## Git: commit your work, never push
+## Git: commit your work, push development projects
 
 - Commit your own changes with git as normal. Stage explicit paths, not `git add -A`:
   other sessions' work may be pending in the same repo.
-- **Never push.** **Never delete a file that is untracked or has uncommitted changes.**
+- **Development projects** (the apps, such as Flow, Quiver and Sotto): push to `origin` after
+  committing, as normal. Never force-push. Before pushing to a public repo, check the diff for
+  personal data. A push that deploys or publishes something still needs Bruno's OK.
+- **Any other repo:** commit only. Push when Bruno asks for that push. A repo without a remote
+  stays without one.
+- **Never delete a file that is untracked or has uncommitted changes.**
 - If git fails on a stale lock (`index.lock`, `HEAD.lock`, `objects/maintenance.lock`,
   `tmp_obj_*`, left behind by a sandbox that can't delete files):
   - **On Windows** (PowerShell, `F:\Dev` local): run
@@ -22,7 +27,7 @@
 
     All six fields are required. `repo` is an absolute Windows path; it is JSON, so
     each backslash is written `\\`.
-- Report in one line: "committed", "swept and committed", or "queued".
+- Report in one line: "committed", "committed and pushed", "swept and committed", or "queued".
 
 ---
 
