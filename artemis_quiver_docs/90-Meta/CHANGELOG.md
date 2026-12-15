@@ -1,12 +1,19 @@
 ---
 tags: [meta, changelog, history]
 status: completed
-last_updated: 2026-12-09
+last_updated: 2026-12-15
 ---
 
 # Changelog
 
 ## [Unreleased]
+
+**Score parts on job cards (2026-12-15)**: needs the Flow version that averages scores.
+
+- Job cards show "Score 80 (90, 70, 80)": the average, then the pre-score and each scoring pass.
+  A job whose score was limited says why, for example "Limited: unmet hard requirement".
+- Jobs scored earlier, or rescored by another model, show only "Score 80".
+- Tests: 246 passed (`scoreParts.test.ts`).
 
 **Flow-side edits (2026-12-09, `055765a`)**: needs Flow `bf364d0`. Flow now has an MCP server, so
 another LLM can change Flow's settings and rescore jobs.

@@ -1,6 +1,6 @@
 import { useTranslation } from "react-i18next";
 import { CheckCircle2 } from "lucide-react";
-import type { FlowJobSummary } from "../../services/flowBridge";
+import { scoreParts, type FlowJobSummary } from "../../services/flowBridge";
 import { CompanyHistory } from "./CompanyHistory";
 import { RepostNote } from "./RepostNote";
 import { ScoreOverrideNote } from "./ScoreOverrideNote";
@@ -11,6 +11,15 @@ export function scoreClass(score: number): string {
   if (score >= 40) return "text-amber-600 dark:text-amber-400";
   return "text-muted-foreground";
 }
+
+/** Flow's cap reasons (score_rows.caps) → i18n keys; an unknown one is shown as sent. */
+const CAP_KEY: Record<string, string> = {
+  "unmet hard requirement": "flow.cap_hard_requirement",
+  "needs sponsorship": "flow.cap_sponsorship",
+  "posting language not spoken": "flow.cap_posting_language",
+  "unverified claim about the candidate": "flow.cap_unverified",
+  "passes disagree": "flow.cap_disagree",
+};
 
 interface JobCardProps {
   job: FlowJobSummary;
@@ -31,14 +40,26 @@ export function JobCard({ job, onClick, compact = false, showSummary = false, is
   const { t } = useTranslation();
   const reviewed = job.label === "reviewed";
 
+  const parts = scoreParts(job);
   const scoreBadge = job.score > 0 ? (
-    <span className={`text-sm font-semibold shrink-0 ${scoreClass(job.score)}`}>
-      {Math.round(job.score)}%
+    <span
+      className={`text-sm font-semibold shrink-0 ${scoreClass(job.score)}`}
+      title={parts ? t(parts.hasPrescore ? "flow.scorePartsHint" : "flow.scorePassesHint") : undefined}
+    >
+      {parts
+        ? t("flow.scoreParts", { score: Math.round(job.score), parts: parts.scores.join(", ") })
+        : t("flow.score", { score: Math.round(job.score) })}
     </span>
   ) : job.align_score != null && (
     <span className="text-xs text-muted-foreground shrink-0" title={t("flow.alignScoreHint")}>
       {t("flow.alignScore", { n: Math.round(job.align_score) })}
     </span>
+  );
+
+  const capNote = !!parts?.caps.length && (
+    <p className="text-[11px] text-amber-700 dark:text-amber-400 truncate">
+      {t("flow.scoreCapped", { caps: parts.caps.map((c) => (CAP_KEY[c] ? t(CAP_KEY[c]) : c)).join(", ") })}
+    </p>
   );
 
   const reasonBadge = job.archive_reason && (
@@ -75,6 +96,7 @@ export function JobCard({ job, onClick, compact = false, showSummary = false, is
         <p className="text-xs text-muted-foreground truncate">{job.company}</p>
         <RepostNote repost={job.repost} />
         <ScoreOverrideNote override={job.score_override} />
+        {capNote}
         <CompanyHistory company={job.company} history={job.company_history} compact />
         <div className="flex items-center justify-between gap-2">
           <p className="text-xs text-muted-foreground truncate min-w-0">
@@ -112,6 +134,7 @@ export function JobCard({ job, onClick, compact = false, showSummary = false, is
             </p>
             <RepostNote repost={job.repost} />
             <ScoreOverrideNote override={job.score_override} />
+            {capNote}
             <CompanyHistory company={job.company} history={job.company_history} compact />
           </div>
         </div>

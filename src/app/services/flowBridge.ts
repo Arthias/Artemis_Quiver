@@ -121,10 +121,28 @@ export interface FlowJobSummary {
   company_history?: FlowCompanyApplication[];
   /** Card pre-score, 0-100; null until pre-scored. */
   align_score?: number | null;
+  /** JSON behind the score (Flow score_rows): criteria, passes, prescore, caps. Read it with scoreParts(). */
+  score_rows?: string | null;
   /** Set when Flow linked this job to an earlier copy with the same text. */
   repost?: FlowRepost | null;
   /** Set when a stronger model (over Flow's MCP) replaced the local scorer's verdict. */
   score_override?: FlowScoreOverride | null;
+}
+
+/** The scores Flow averaged, pre-score first, and the limits applied afterwards.
+ * Null for jobs scored before Flow stored them, and for a score a stronger
+ * model replaced: the parts belong to the local score, not to that one. */
+export function scoreParts(job: Pick<FlowJobSummary, "score_rows" | "score_override">):
+  { scores: number[]; hasPrescore: boolean; caps: string[] } | null {
+  if (!job.score_rows || job.score_override) return null;
+  try {
+    const rows = JSON.parse(job.score_rows);
+    if (!Array.isArray(rows?.passes) || !rows.passes.length) return null;
+    const hasPrescore = typeof rows.prescore === "number";
+    return { scores: hasPrescore ? [rows.prescore, ...rows.passes] : rows.passes, hasPrescore, caps: rows.caps ?? [] };
+  } catch {
+    return null;
+  }
 }
 
 /** Flow's score_override: who rescored the job, and the local verdict it replaced. */
