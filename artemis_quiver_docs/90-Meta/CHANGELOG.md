@@ -10,10 +10,13 @@ last_updated: 2026-12-15
 
 **Score parts on job cards (2026-12-15)**: needs the Flow version that averages scores.
 
-- Job cards show "Score 80 (90, 70, 80)": the average, then the pre-score and each scoring pass.
+- Job cards show "Score 80 (90, 70, 80)": the average, then the pre-score and each scoring pass in
+  smaller type. The job's details show them too. Board columns show the number, the rest on hover.
   A job whose score was limited says why, for example "Limited: unmet hard requirement".
 - Jobs scored earlier, or rescored by another model, show only "Score 80".
-- Tests: 246 passed (`scoreParts.test.ts`).
+- **Apply tab:** clicking a job's title opens its details, for queued and excluded jobs.
+- Fixed: the details showed "Score {{score}}" as a label, because a new text reused the `score` key.
+- Tests: `scoreParts.test.ts`, and `locales.test.ts` fails on a repeated key.
 
 **Flow-side edits (2026-12-09, `055765a`)**: needs Flow `bf364d0`. Flow now has an MCP server, so
 another LLM can change Flow's settings and rescore jobs.

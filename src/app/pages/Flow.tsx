@@ -1325,7 +1325,7 @@ export function Flow() {
 
               <TabsContent value="apply" className="mt-4">
                 <Card className="p-6">
-                  <ApplyTab flowBaseUrl={flowBaseUrl} />
+                  <ApplyTab flowBaseUrl={flowBaseUrl} onSelect={setSelectedJobId} />
                 </Card>
               </TabsContent>
 

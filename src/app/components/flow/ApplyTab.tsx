@@ -56,7 +56,7 @@ function notifyPanel() {
 
 const WORK_MODES: ApplyWorkMode[] = ["remote", "hybrid", "onsite", "unknown"];
 
-export function ApplyTab({ flowBaseUrl }: { flowBaseUrl: string }) {
+export function ApplyTab({ flowBaseUrl, onSelect }: { flowBaseUrl: string; onSelect: (jobId: string) => void }) {
   const { t } = useTranslation();
   const [minScore, setMinScore] = useState(70);
   const [maxScore, setMaxScore] = useState(100);
@@ -247,7 +247,9 @@ export function ApplyTab({ flowBaseUrl }: { flowBaseUrl: string }) {
             {queue.items.map((i) => (
               <li key={i.job_id} className="rounded-md border border-border p-3 space-y-1">
                 <div className="flex items-center gap-2">
-                  <span className="font-medium">{i.title}</span>
+                  <button type="button" className="font-medium text-left hover:underline" title={t("flow.openDetails")} onClick={() => onSelect(i.job_id)}>
+                    {i.title}
+                  </button>
                   <span className="text-sm text-muted-foreground">{i.company}</span>
                   <Badge variant="outline" className="ml-auto">{Math.round(i.score)}</Badge>
                   <Badge variant={i.state === "done" ? "secondary" : "outline"}>{i.tag ? t(`flow.applyTag_${i.tag}`) : t(`flow.applyState_${i.state}`)}</Badge>
@@ -272,7 +274,9 @@ export function ApplyTab({ flowBaseUrl }: { flowBaseUrl: string }) {
                 {queue.excluded.map((e) => (
                   <li key={e.job_id} className="rounded-md border border-border p-3 space-y-1 opacity-80">
                     <div className="flex items-center gap-2">
-                      <span className="font-medium">{e.title}</span>
+                      <button type="button" className="font-medium text-left hover:underline" title={t("flow.openDetails")} onClick={() => onSelect(e.job_id)}>
+                        {e.title}
+                      </button>
                       <span className="text-sm text-muted-foreground">{e.company}</span>
                       <Badge variant="outline" className="ml-auto">{Math.round(e.score)}</Badge>
                       <Button size="sm" variant="ghost" onClick={() => override(e)}>{t("flow.applyAnyway")}</Button>

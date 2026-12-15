@@ -21,6 +21,17 @@ const CAP_KEY: Record<string, string> = {
   "passes disagree": "flow.cap_disagree",
 };
 
+/** "Limited: needs sponsorship" when a cap, not the average, set the score. */
+export function ScoreCapNote({ caps }: { caps?: string[] }) {
+  const { t } = useTranslation();
+  if (!caps?.length) return null;
+  return (
+    <p className="text-[11px] text-amber-700 dark:text-amber-400 truncate">
+      {t("flow.scoreCapped", { caps: caps.map((c) => (CAP_KEY[c] ? t(CAP_KEY[c]) : c)).join(", ") })}
+    </p>
+  );
+}
+
 interface JobCardProps {
   job: FlowJobSummary;
   onClick: () => void;
@@ -44,11 +55,11 @@ export function JobCard({ job, onClick, compact = false, showSummary = false, is
   const scoreBadge = job.score > 0 ? (
     <span
       className={`text-sm font-semibold shrink-0 ${scoreClass(job.score)}`}
-      title={parts ? t(parts.hasPrescore ? "flow.scorePartsHint" : "flow.scorePassesHint") : undefined}
+      title={parts ? `(${parts.scores.join(", ")}) ${t(parts.hasPrescore ? "flow.scorePartsHint" : "flow.scorePassesHint")}` : undefined}
     >
-      {parts
-        ? t("flow.scoreParts", { score: Math.round(job.score), parts: parts.scores.join(", ") })
-        : t("flow.score", { score: Math.round(job.score) })}
+      {/* A board column has room for the number only; the parts are in the tooltip. */}
+      {compact ? Math.round(job.score) : t("flow.scoreValue", { score: Math.round(job.score) })}
+      {!compact && parts && <span className="ml-1 text-[11px] font-normal text-muted-foreground">({parts.scores.join(", ")})</span>}
     </span>
   ) : job.align_score != null && (
     <span className="text-xs text-muted-foreground shrink-0" title={t("flow.alignScoreHint")}>
@@ -56,11 +67,7 @@ export function JobCard({ job, onClick, compact = false, showSummary = false, is
     </span>
   );
 
-  const capNote = !!parts?.caps.length && (
-    <p className="text-[11px] text-amber-700 dark:text-amber-400 truncate">
-      {t("flow.scoreCapped", { caps: parts.caps.map((c) => (CAP_KEY[c] ? t(CAP_KEY[c]) : c)).join(", ") })}
-    </p>
-  );
+  const capNote = <ScoreCapNote caps={parts?.caps} />;
 
   const reasonBadge = job.archive_reason && (
     <span className="text-[11px] rounded-full bg-muted px-2 py-0.5 text-muted-foreground shrink-0">

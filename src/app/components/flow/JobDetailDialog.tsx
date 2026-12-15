@@ -10,13 +10,14 @@ import {
 import { Button } from "../ui/button";
 import {
   getJob,
+  scoreParts,
   updateJobStatus,
   updateJobLabel,
   updateJobVerdict,
   type FitVerdict,
   type FlowJobDetail,
 } from "../../services/flowBridge";
-import { scoreClass } from "./JobCard";
+import { scoreClass, ScoreCapNote } from "./JobCard";
 import { CompanyHistory } from "./CompanyHistory";
 
 const STATUS_OPTIONS = ["new", "applied", "interviewing", "offer", "rejected", "archived"] as const;
@@ -104,6 +105,8 @@ export function JobDetailDialog({ jobId, flowBaseUrl, onOpenChange, onChanged }:
       setLabelUpdating(false);
     }
   }
+
+  const parts = job ? scoreParts(job) : null;
 
   let alternateSources: { board?: string; url?: string }[] = [];
   if (job?.alternate_sources) {
@@ -238,7 +241,15 @@ export function JobDetailDialog({ jobId, flowBaseUrl, onOpenChange, onChanged }:
               </div>
               <div>
                 <span className="text-xs text-muted-foreground">{t("flow.score")}</span>
-                <p className={job.score > 0 ? scoreClass(job.score) : ""}>{job.score > 0 ? Math.round(job.score) : "—"}</p>
+                <p className={job.score > 0 ? scoreClass(job.score) : ""}>
+                  {job.score > 0 ? Math.round(job.score) : "—"}
+                  {parts && (
+                    <span className="text-muted-foreground" title={t(parts.hasPrescore ? "flow.scorePartsHint" : "flow.scorePassesHint")}>
+                      {` (${parts.scores.join(", ")})`}
+                    </span>
+                  )}
+                </p>
+                <ScoreCapNote caps={parts?.caps} />
               </div>
               <div>
                 <span className="text-xs text-muted-foreground">{t("flow.posted")}</span>
