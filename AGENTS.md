@@ -1,39 +1,37 @@
 # Agent Context — Artemis Quiver
 
-<!-- COMMIT-RULE: revised 2026-12-15. Canonical text: F:\Dev\.commit-queue\_rule.md -->
+<!-- COMMIT-RULE: revised 2026-12-17. Canonical text: F:\Dev\.commit-queue\_rule.md -->
 
 ## Git: commit your work, push development projects
 
-- Commit your own changes with git as normal. Stage explicit paths, not `git add -A`:
-  other sessions' work may be pending in the same repo.
+- **On a Linux sandbox** (a remote session with `F:\Dev` mounted): never run a git command
+  that writes, such as `add`, `commit`, `stash` or `checkout`. A failed one leaves a lock that
+  blocks every other session. Read with `git --no-optional-locks`. To commit, append one line
+  to `F:\Dev\.commit-queue\queue.jsonl`, or to `.pending-commit.jsonl` in the repo root if
+  that isn't mounted. Bruno or a Windows session applies it:
+
+  `{"ts":"2026-10-14T09:00:00Z","source":"session:<id>","repo":"F:\\Dev\\<Repo>","action":"commit","paths":["docs/a.md"],"message":"..."}`
+
+  All six fields are required. `repo` is an absolute Windows path with each backslash doubled.
+- **On Windows:** commit your own changes with git as normal. Stage explicit paths, not
+  `git add -A`: other sessions' work may be pending in the same repo.
 - **Development projects** (the apps, such as Flow, Quiver and Sotto): push to `origin` after
   committing, as normal. Never force-push. Before pushing to a public repo, check the diff for
   personal data. A push that deploys or publishes something still needs Bruno's OK.
 - **Any other repo:** commit only. Push when Bruno asks for that push. A repo without a remote
   stays without one.
 - **Never delete a file that is untracked or has uncommitted changes.**
-- If git fails on a stale lock (`index.lock`, `HEAD.lock`, `objects/maintenance.lock`,
-  `tmp_obj_*`, left behind by a sandbox that can't delete files):
-  - **On Windows** (PowerShell, `F:\Dev` local): run
-    `pwsh -NoProfile -File F:\Dev\.commit-queue\run-queue.ps1 -SweepOnly -Apply`.
-    It removes only locks older than 5 minutes and orphaned temp objects. Then retry
-    the git command once. Never delete a lock by hand.
-  - **On a Linux sandbox, or if the sweep or the retry fails:** stop. Don't retry and
-    don't clean up the locks. Append one line to `F:\Dev\.commit-queue\queue.jsonl`
-    — or to `.pending-commit.jsonl` in the repo root if `F:\Dev` isn't mounted — and
-    Bruno commits it and runs the sweep:
-
-    `{"ts":"2026-10-14T09:00:00Z","source":"session:<id>","repo":"F:\\Dev\\<Repo>","action":"commit","paths":["docs/a.md"],"message":"..."}`
-
-    All six fields are required. `repo` is an absolute Windows path; it is JSON, so
-    each backslash is written `\\`.
+- **If git fails on a lock on Windows:** run
+  `pwsh -NoProfile -File F:\Dev\.commit-queue\run-queue.ps1 -SweepOnly -Apply`, then retry once.
+  It only removes locks older than 5 minutes, so wait if the lock is newer. If the retry fails,
+  queue the commit as above. Never delete a lock by hand.
 - Report in one line: "committed", "committed and pushed", "swept and committed", or "queued".
 
 ---
 
 ## Project
 
-Artemis Quiver — job hunting automation: analyze job postings against a user's master profile, then refine CVs and cover letters via a local or cloud LLM. **Primary deliverable is the Chrome extension**; the standalone web app (`npm run dev`) is a secondary/dev/fallback surface. Pure client-side — no backend, all data in IndexedDB (Dexie.js). **Public on GitHub** — nothing from `F:\Dev\Profile\` or `F:\Dev\dispatch\` belongs in this repo, including in fixtures and examples.
+Artemis Quiver — job hunting automation: analyze job postings against a user's master profile, then refine CVs and cover letters via a local or cloud LLM. **Primary deliverable is the Chrome extension**; the standalone web app (`npm run dev`) is a secondary/dev/fallback surface. Pure client-side — no backend, all data in IndexedDB (Dexie.js). **Public on GitHub** — nothing from `F:\Dev\Profile\` or `F:\Dev\BrainVault\` belongs in this repo, including in fixtures and examples.
 
 ⚠️ **Known, reproduced, disclosed defect: the generator fabricates credentials.** It overrides supplied context with priors about what a CV should look like — correct qualifications and titles go in, different ones come out. Disclosed in `README.md` and `PRIVACY.md`; **not fixed**. Nothing in `src/` validates generated output against source facts. Quiver is for any user, so the fix must be too: prompt changes, plus an optional flag comparing generated titles, qualifications, employers and dates against **the user's own profile** (anything not in the source is flagged, never blocked). See `artemis_quiver_docs/20-APIs/Fabrication Surface Analysis.md`. **Never validate against one person's data:** `F:\Dev\Profile\scripts\validate_claims.py` is Bruno's personal deny-list for his own CVs and does not belong in Quiver or its workflow. Don't run validation passes over Quiver output as part of normal work. Do not weaken the README/PRIVACY disclosure.
 
